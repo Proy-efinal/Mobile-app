@@ -1,72 +1,166 @@
+
 package frontend.diseno;
 
 import backend.Factura;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.*;
 import java.math.BigDecimal;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 
-// En Facturación, registra, muestra y permite quitar pagos de la factura actual.
+// Permite registrar y eliminar los pagos de la factura.
 class PanelPagos extends JPanel {
-    private final JComboBox<String> selectorMetodoPago = new JComboBox<>(new String[] {
-        "Efectivo", "Tarjeta", "Transferencia", "Cheque"
-    });
+
+    private final JComboBox<String> selectorMetodoPago =
+            new JComboBox<>(new String[] {
+                "Efectivo", "Tarjeta", "Transferencia", "Cheque"
+            });
+
     private final JTextField campoMontoPago = new JTextField(9);
-    private final ModeloTabla modeloTablaPagos = new ModeloTabla("Seleccionar", "Método de pago", "Monto");
+
+    private final ModeloTabla modeloTablaPagos =
+            new ModeloTabla("Seleccionar", "Método de pago", "Monto");
+
     private final Factura facturaActual;
     private Runnable accionAlCambiarPagos = () -> {};
 
-    // En Método de pago, organiza el selector, el monto, la tabla y el botón de eliminar.
     PanelPagos(Factura facturaActual) {
-        this.facturaActual = facturaActual;
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        add(new TituloApartado("Método de pago"));
 
-        JPanel filaMetodoPago = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        this.facturaActual = facturaActual;
+
+        // Diseño del panel.
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setBackground(Color.WHITE);
+        setBorder(new EmptyBorder(15, 20, 15, 20));
+        setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Título del apartado.
+        JLabel titulo = new JLabel("Método de pago");
+        titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        titulo.setForeground(new Color(20, 36, 60));
+        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        add(titulo);
+
+        add(Box.createVerticalStrut(10));
+
+        // Selector del método de pago.
+        JPanel filaMetodoPago = new JPanel(
+                new FlowLayout(FlowLayout.LEFT));
+
+        filaMetodoPago.setBackground(Color.WHITE);
+        filaMetodoPago.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         filaMetodoPago.add(new JLabel("Método:"));
+
+        selectorMetodoPago.setBackground(Color.WHITE);
+        selectorMetodoPago.setPreferredSize(new Dimension(160, 30));
+
         filaMetodoPago.add(selectorMetodoPago);
         add(filaMetodoPago);
 
-        JPanel filaMontoPago = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        // Campo para introducir el monto.
+        JPanel filaMontoPago = new JPanel(
+                new FlowLayout(FlowLayout.LEFT));
+
+        filaMontoPago.setBackground(Color.WHITE);
+        filaMontoPago.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         filaMontoPago.add(new JLabel("Monto (RD$):"));
+
+        campoMontoPago.setPreferredSize(new Dimension(110, 30));
         filaMontoPago.add(campoMontoPago);
+
+        // Botón para registrar el pago.
         JButton botonRegistrarPago = new JButton("Pagar");
+
+        botonRegistrarPago.setBackground(new Color(37, 99, 235));
+        botonRegistrarPago.setForeground(Color.WHITE);
+        botonRegistrarPago.setFocusPainted(false);
+        botonRegistrarPago.setPreferredSize(new Dimension(90, 30));
+
         filaMontoPago.add(botonRegistrarPago);
         add(filaMontoPago);
 
+        // Diseño de la tabla de pagos.
         JTable tablaPagos = new JTable(modeloTablaPagos);
-        tablaPagos.getColumnModel().getColumn(0).setMaxWidth(90);
-        facturaActual.pagos().forEach(this::mostrarPagoRegistrado);
-        tablaPagos.getColumnModel().getColumn(2).setCellRenderer(new FormatoMontoEnTabla());
-        tablaPagos.setPreferredScrollableViewportSize(new Dimension(305, tablaPagos.getRowHeight() * 3));
-        add(new JScrollPane(tablaPagos));
 
-        JPanel filaAccionesPagos = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        filaAccionesPagos.add(new BotonEliminarFilas("Eliminar pagos", modeloTablaPagos,
-                facturaActual::eliminarPago, () -> accionAlCambiarPagos.run()));
+        tablaPagos.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tablaPagos.setRowHeight(26);
+        tablaPagos.setBackground(Color.WHITE);
+        tablaPagos.setGridColor(new Color(226, 232, 240));
+        tablaPagos.setShowVerticalLines(false);
+        tablaPagos.setSelectionBackground(new Color(219, 234, 254));
+
+        // Encabezados de la tabla.
+        tablaPagos.getTableHeader().setBackground(
+                new Color(226, 232, 240));
+
+        tablaPagos.getTableHeader().setForeground(
+                new Color(20, 36, 60));
+
+        tablaPagos.getTableHeader().setFont(
+                new Font("Segoe UI", Font.BOLD, 12));
+
+        tablaPagos.getColumnModel().getColumn(0).setMaxWidth(90);
+
+        // Carga los pagos registrados.
+        facturaActual.pagos().forEach(this::mostrarPagoRegistrado);
+
+        tablaPagos.getColumnModel().getColumn(2)
+                .setCellRenderer(new FormatoMontoEnTabla());
+
+        tablaPagos.setPreferredScrollableViewportSize(
+                new Dimension(305, 78));
+
+        JScrollPane desplazamiento = new JScrollPane(tablaPagos);
+
+        desplazamiento.setBorder(
+                BorderFactory.createLineBorder(new Color(226, 232, 240)));
+
+        desplazamiento.setAlignmentX(Component.LEFT_ALIGNMENT);
+        add(desplazamiento);
+
+        // Botón para eliminar pagos.
+        JPanel filaAccionesPagos = new JPanel(
+                new FlowLayout(FlowLayout.LEFT));
+
+        filaAccionesPagos.setBackground(Color.WHITE);
+        filaAccionesPagos.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        filaAccionesPagos.add(new BotonEliminarFilas(
+                "Eliminar pagos",
+                modeloTablaPagos,
+                facturaActual::eliminarPago,
+                () -> accionAlCambiarPagos.run()));
+
         add(filaAccionesPagos);
 
-        botonRegistrarPago.addActionListener(eventoBoton -> registrarPagoDesdeLosCampos());
-        campoMontoPago.addActionListener(eventoTeclado -> registrarPagoDesdeLosCampos());
+        // Eventos para registrar el pago.
+        botonRegistrarPago.addActionListener(
+                evento -> registrarPagoDesdeLosCampos());
+
+        campoMontoPago.addActionListener(
+                evento -> registrarPagoDesdeLosCampos());
     }
 
-    // En Método de pago, envía el método y el monto a la factura y muestra el pago si se acepta.
+    // Registra un pago en la factura.
     private void registrarPagoDesdeLosCampos() {
+
         Factura.Pago pagoRegistrado;
+
         try {
-            String metodoPagoElegido = (String) selectorMetodoPago.getSelectedItem();
-            pagoRegistrado = facturaActual.agregarPago(metodoPagoElegido, campoMontoPago.getText());
+            String metodoPagoElegido =
+                    (String) selectorMetodoPago.getSelectedItem();
+
+            pagoRegistrado = facturaActual.agregarPago(
+                    metodoPagoElegido,
+                    campoMontoPago.getText());
+
         } catch (IllegalArgumentException errorDatosPago) {
-            JOptionPane.showMessageDialog(this, errorDatosPago.getMessage());
+
+            JOptionPane.showMessageDialog(
+                    this, errorDatosPago.getMessage());
+
             return;
         }
 
@@ -75,22 +169,32 @@ class PanelPagos extends JPanel {
         campoMontoPago.setText("");
     }
 
-    // En Método de pago, agrega a la tabla el método y monto de un pago registrado.
+    // Muestra el pago registrado en la tabla.
     private void mostrarPagoRegistrado(Factura.Pago pagoRegistrado) {
-        modeloTablaPagos.addRow(new Object[] {false, pagoRegistrado.metodo(), pagoRegistrado.monto()});
+
+        modeloTablaPagos.addRow(new Object[] {
+            false,
+            pagoRegistrado.metodo(),
+            pagoRegistrado.monto()
+        });
     }
 
-    // En Método de pago, define cómo se refresca la pantalla después de agregar o quitar pagos.
+    // Actualiza la pantalla cuando cambian los pagos.
     void definirAccionAlCambiarPagos(Runnable accionDeActualizacion) {
         accionAlCambiarPagos = accionDeActualizacion;
     }
 
-    // En la tabla de pagos, convierte los importes en texto con el símbolo de pesos dominicanos.
-    private static class FormatoMontoEnTabla extends DefaultTableCellRenderer {
-        // En la tabla de pagos, presenta el importe de una celda o la deja vacía si no tiene valor.
+    // Muestra los montos en pesos dominicanos.
+    private static class FormatoMontoEnTabla
+            extends DefaultTableCellRenderer {
+
         @Override
         protected void setValue(Object montoRegistrado) {
-            super.setValue(montoRegistrado == null ? "" : Dinero.formatearPesosDominicanos((BigDecimal) montoRegistrado));
+
+            super.setValue(montoRegistrado == null
+                    ? ""
+                    : Dinero.formatearPesosDominicanos(
+                            (BigDecimal) montoRegistrado));
         }
     }
 }

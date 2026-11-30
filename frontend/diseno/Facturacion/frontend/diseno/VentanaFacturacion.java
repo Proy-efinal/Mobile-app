@@ -1,114 +1,226 @@
+
 package frontend.diseno;
 
 import backend.Factura;
 import backend.RegistroFacturas;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
+import java.awt.*;
 import java.nio.file.Path;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JFrame;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JPanel;
+import javax.swing.*;
 
-// Es la ventana principal. Reúne la barra de menú y los cuatro apartados de la aplicación.
 public class VentanaFacturacion extends JFrame {
-    private static final int ESPACIO_VERTICAL_ENTRE_APARTADOS = 18;
-    private static final String PANTALLA_FACTURACION = "Facturación";
-    private static final String PANTALLA_INVENTARIO = "Inventario";
-    private static final String PANTALLA_CLIENTES = "Clientes";
-    private static final String PANTALLA_CONFIGURACION = "Configuración";
+
+    // Colores del diseño.
+    private final Color azulOscuro = new Color(20, 36, 60);
+    private final Color azulClaro = new Color(37, 99, 235);
+    private final Color fondo = new Color(241, 245, 249);
 
     private final RegistroFacturas registroDeFacturas;
     private final Path carpetaDeFacturasPdf;
+
     private final CardLayout selectorDePantallas = new CardLayout();
     private final JPanel contenedorDePantallas = new JPanel(selectorDePantallas);
     private final JPanel pantallaDeFacturacion = new JPanel(new BorderLayout());
 
-    // Construye la ventana, abre Facturación y fija un tamaño mínimo para que quepan los controles.
+    private JButton botonSeleccionado;
+
+    // Constructor de la ventana principal.
     public VentanaFacturacion(RegistroFacturas registroDeFacturas, Path carpetaDeFacturasPdf) {
-        super("FACTURACIÓN");
+
+        super("Sistema de Facturación");
+
         this.registroDeFacturas = registroDeFacturas;
         this.carpetaDeFacturasPdf = carpetaDeFacturasPdf;
+
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        PanelInventario pantallaDeInventario = new PanelInventario(registroDeFacturas);
-        PanelClientes pantallaDeClientes = new PanelClientes(registroDeFacturas);
+        // Crea las pantallas de la aplicación.
+        PanelInventario inventario = new PanelInventario(registroDeFacturas);
+        PanelClientes clientes = new PanelClientes(registroDeFacturas);
 
-        contenedorDePantallas.add(pantallaDeFacturacion, PANTALLA_FACTURACION);
-        contenedorDePantallas.add(pantallaDeInventario, PANTALLA_INVENTARIO);
-        contenedorDePantallas.add(pantallaDeClientes, PANTALLA_CLIENTES);
-        contenedorDePantallas.add(new PanelConfiguracion(registroDeFacturas), PANTALLA_CONFIGURACION);
-        setContentPane(contenedorDePantallas);
-        setJMenuBar(crearBarraDeMenu(pantallaDeInventario, pantallaDeClientes));
+        contenedorDePantallas.add(pantallaDeFacturacion, "Facturación");
+        contenedorDePantallas.add(inventario, "Inventario");
+        contenedorDePantallas.add(clientes, "Clientes");
+        contenedorDePantallas.add(new PanelConfiguracion(registroDeFacturas), "Configuración");
+
+        // Organiza el menú y las pantallas.
+        JPanel panelPrincipal = new JPanel(new BorderLayout());
+
+        panelPrincipal.add(crearMenuLateral(inventario, clientes), BorderLayout.WEST);
+        panelPrincipal.add(contenedorDePantallas, BorderLayout.CENTER);
+
+        setContentPane(panelPrincipal);
 
         mostrarFacturaActual();
+
         pack();
         setMinimumSize(getSize());
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
     }
 
-    // Crea los botones de arriba en el mismo orden en que se ven en la ventana.
-    private JMenuBar crearBarraDeMenu(PanelInventario pantallaDeInventario, PanelClientes pantallaDeClientes) {
-        JMenuBar barraDeMenu = new JMenuBar();
-        JMenuItem opcionFacturacion = new JMenuItem(PANTALLA_FACTURACION);
-        opcionFacturacion.addActionListener(eventoDeMenu -> mostrarFacturaActual());
-        barraDeMenu.add(opcionFacturacion);
+    // Crea el menú lateral.
+    private JPanel crearMenuLateral(PanelInventario inventario, PanelClientes clientes) {
 
-        JMenuItem opcionInventario = new JMenuItem(PANTALLA_INVENTARIO);
-        opcionInventario.addActionListener(eventoDeMenu -> {
-            pantallaDeInventario.actualizar();
-            selectorDePantallas.show(contenedorDePantallas, PANTALLA_INVENTARIO);
+        JPanel menu = new JPanel();
+
+        menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
+        menu.setBackground(azulOscuro);
+        menu.setPreferredSize(new Dimension(220, 0));
+        menu.setBorder(BorderFactory.createEmptyBorder(25, 15, 20, 15));
+
+        JLabel titulo = new JLabel("FACTURACIÓN");
+        titulo.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        titulo.setForeground(Color.WHITE);
+
+        JLabel subtitulo = new JLabel("Sistema administrativo");
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitulo.setForeground(Color.LIGHT_GRAY);
+
+        menu.add(titulo);
+        menu.add(Box.createVerticalStrut(5));
+        menu.add(subtitulo);
+        menu.add(Box.createVerticalStrut(35));
+
+        JButton botonFactura = crearBoton("Facturación");
+        JButton botonInventario = crearBoton("Inventario");
+        JButton botonClientes = crearBoton("Clientes");
+        JButton botonConfiguracion = crearBoton("Configuración");
+
+        // Acciones de cada botón.
+        botonFactura.addActionListener(e -> {
+            seleccionarBoton(botonFactura);
+            mostrarFacturaActual();
         });
-        barraDeMenu.add(opcionInventario);
 
-        JMenuItem opcionClientes = new JMenuItem(PANTALLA_CLIENTES);
-        opcionClientes.addActionListener(eventoDeMenu -> {
-            pantallaDeClientes.actualizar();
-            selectorDePantallas.show(contenedorDePantallas, PANTALLA_CLIENTES);
+        botonInventario.addActionListener(e -> {
+            seleccionarBoton(botonInventario);
+            inventario.actualizar();
+            selectorDePantallas.show(contenedorDePantallas, "Inventario");
         });
-        barraDeMenu.add(opcionClientes);
 
-        JMenuItem opcionConfiguracion = new JMenuItem(PANTALLA_CONFIGURACION);
-        opcionConfiguracion.addActionListener(eventoDeMenu ->
-                selectorDePantallas.show(contenedorDePantallas, PANTALLA_CONFIGURACION));
-        barraDeMenu.add(opcionConfiguracion);
-        return barraDeMenu;
+        botonClientes.addActionListener(e -> {
+            seleccionarBoton(botonClientes);
+            clientes.actualizar();
+            selectorDePantallas.show(contenedorDePantallas, "Clientes");
+        });
+
+        botonConfiguracion.addActionListener(e -> {
+            seleccionarBoton(botonConfiguracion);
+            selectorDePantallas.show(contenedorDePantallas, "Configuración");
+        });
+
+        // Agrega los botones al menú.
+        menu.add(botonFactura);
+        menu.add(Box.createVerticalStrut(10));
+        menu.add(botonInventario);
+        menu.add(Box.createVerticalStrut(10));
+        menu.add(botonClientes);
+        menu.add(Box.createVerticalStrut(10));
+        menu.add(botonConfiguracion);
+
+        seleccionarBoton(botonFactura);
+
+        return menu;
     }
 
-    // Arma la factura seleccionada de arriba abajo y coloca los botones del registro al final.
+    // Define la apariencia de los botones.
+    private JButton crearBoton(String texto) {
+
+        JButton boton = new JButton(texto);
+
+        boton.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        boton.setForeground(Color.WHITE);
+        boton.setBackground(azulOscuro);
+        boton.setOpaque(true);
+        boton.setBorderPainted(false);
+        boton.setFocusPainted(false);
+        boton.setHorizontalAlignment(SwingConstants.LEFT);
+        boton.setMaximumSize(new Dimension(190, 45));
+        boton.setPreferredSize(new Dimension(190, 45));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        return boton;
+    }
+
+    // Resalta la sección seleccionada.
+    private void seleccionarBoton(JButton boton) {
+
+        if (botonSeleccionado != null) {
+            botonSeleccionado.setBackground(azulOscuro);
+        }
+
+        boton.setBackground(azulClaro);
+        botonSeleccionado = boton;
+    }
+
+    // Organiza los apartados de facturación.
     private void mostrarFacturaActual() {
+
         Factura facturaActiva = registroDeFacturas.facturaActual();
+
         PanelRegistroFacturas controlesDelRegistro = new PanelRegistroFacturas(
                 registroDeFacturas, carpetaDeFacturasPdf, this::mostrarFacturaActual);
-        JPanel apartadosDeLaFactura = new JPanel();
-        apartadosDeLaFactura.setLayout(new BoxLayout(apartadosDeLaFactura, BoxLayout.Y_AXIS));
 
-        // Primero se muestran el tipo de factura, el NCF y la fecha.
-        apartadosDeLaFactura.add(new PanelTipoFactura(registroDeFacturas.tipoActual(),
-                registroDeFacturas.ncfActual(), facturaActiva.fecha(), tipoElegido -> {
+        JPanel apartados = new JPanel();
+
+        apartados.setLayout(new BoxLayout(apartados, BoxLayout.Y_AXIS));
+        apartados.setBackground(fondo);
+        apartados.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+
+        // Encabezado de la pantalla.
+        JLabel titulo = new JLabel("Nueva factura");
+        titulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        titulo.setForeground(azulOscuro);
+
+        JLabel subtitulo = new JLabel("Gestiona tus ventas");
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        subtitulo.setForeground(Color.GRAY);
+
+        apartados.add(titulo);
+        apartados.add(subtitulo);
+        apartados.add(Box.createVerticalStrut(20));
+
+        // Tipo de factura.
+        apartados.add(new PanelTipoFactura(
+                registroDeFacturas.tipoActual(),
+                registroDeFacturas.ncfActual(),
+                facturaActiva.fecha(),
+                tipoElegido -> {
                     registroDeFacturas.seleccionarTipo(tipoElegido);
                     mostrarFacturaActual();
                 }));
-        apartadosDeLaFactura.add(Box.createVerticalStrut(ESPACIO_VERTICAL_ENTRE_APARTADOS));
 
-        // Debajo se coloca el buscador y la información del cliente.
-        apartadosDeLaFactura.add(new PanelCliente(registroDeFacturas, controlesDelRegistro::actualizarEstado));
-        apartadosDeLaFactura.add(Box.createVerticalStrut(ESPACIO_VERTICAL_ENTRE_APARTADOS));
+        apartados.add(Box.createVerticalStrut(18));
 
-        // La tabla central permite revisar los artículos de la factura.
+        // Información del cliente.
+        apartados.add(new PanelCliente(
+                registroDeFacturas, controlesDelRegistro::actualizarEstado));
+
+        apartados.add(Box.createVerticalStrut(18));
+
+        // Tabla de artículos.
         PanelArticulos tablaDeArticulos = new PanelArticulos(facturaActiva);
-        apartadosDeLaFactura.add(tablaDeArticulos);
-        apartadosDeLaFactura.add(Box.createVerticalStrut(ESPACIO_VERTICAL_ENTRE_APARTADOS));
 
-        // Al final van los pagos y los totales, seguidos del registro de facturas.
-        apartadosDeLaFactura.add(new PanelCierre(facturaActiva, tablaDeArticulos, controlesDelRegistro::actualizarEstado));
+        apartados.add(tablaDeArticulos);
+        apartados.add(Box.createVerticalStrut(18));
+
+        // Métodos de pago y totales.
+        apartados.add(new PanelCierre(
+                facturaActiva, tablaDeArticulos, controlesDelRegistro::actualizarEstado));
+        // Alinea todos los apartados hacia la izquierda.
+        for (Component componente : apartados.getComponents()) {
+            if (componente instanceof JComponent) {
+                ((JComponent) componente).setAlignmentX(Component.LEFT_ALIGNMENT);
+            }
+        }
         pantallaDeFacturacion.removeAll();
-        pantallaDeFacturacion.add(apartadosDeLaFactura, BorderLayout.CENTER);
+
+        pantallaDeFacturacion.add(new JScrollPane(apartados), BorderLayout.CENTER);
         pantallaDeFacturacion.add(controlesDelRegistro, BorderLayout.SOUTH);
+
         pantallaDeFacturacion.revalidate();
         pantallaDeFacturacion.repaint();
-        selectorDePantallas.show(contenedorDePantallas, PANTALLA_FACTURACION);
+
+        selectorDePantallas.show(contenedorDePantallas, "Facturación");
     }
 }
