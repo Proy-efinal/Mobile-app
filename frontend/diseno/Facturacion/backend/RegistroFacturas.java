@@ -27,7 +27,12 @@ public class RegistroFacturas {
 
     // Inicio: abre el archivo local, recupera catálogos y facturas y muestra el primer tipo.
     public RegistroFacturas(Path rutaDelArchivo) throws IOException {
-        archivoDelRegistro = new ArchivoRegistro(rutaDelArchivo);
+        this(new ArchivoRegistro(rutaDelArchivo));
+    }
+
+    // Inicio: igual que el anterior, pero con cualquier almacenamiento (archivo local o MySQL).
+    public RegistroFacturas(ArchivoRegistro archivoDelRegistro) throws IOException {
+        this.archivoDelRegistro = archivoDelRegistro;
         propiedadesDelRegistro = archivoDelRegistro.leer();
         cargarClientes();
         cargarFacturasGuardadas();
@@ -85,8 +90,9 @@ public class RegistroFacturas {
     public void seleccionarTipo(TipoFactura tipoElegido) {
         tipoDeFacturaSeleccionado = tipoElegido;
         TreeMap<Integer, Factura> facturasGuardadasDelTipo = facturasGuardadasPorTipo.get(tipoElegido);
-        int ultimoNumeroGuardado = facturasGuardadasDelTipo.isEmpty() ? 1 : facturasGuardadasDelTipo.lastKey();
-        int numeroPorAbrir = ultimoNumeroConsultadoPorTipo.getOrDefault(tipoElegido, ultimoNumeroGuardado);
+        // La primera vez que se abre un tipo se ofrece una factura en blanco, no la última ya cobrada ("Anterior" la muestra).
+        int primeraFacturaPorAbrir = facturasGuardadasDelTipo.isEmpty() ? 1 : Math.min(facturasGuardadasDelTipo.lastKey() + 1, 99_999_999);
+        int numeroPorAbrir = ultimoNumeroConsultadoPorTipo.getOrDefault(tipoElegido, primeraFacturaPorAbrir);
         abrirFacturaPorNumero(numeroPorAbrir);
     }
 
@@ -158,6 +164,8 @@ public class RegistroFacturas {
 
     // Registro: guarda en disco una copia de la factura actual y actualiza su secuencia.
     public void guardar() throws IOException {
+        Factura versionGuardada = facturasGuardadasPorTipo.get(tipoDeFacturaSeleccionado).get(numeroDeFacturaActual);
+        validarAntesDeGuardar(facturaActual(), versionGuardada);
         Factura copiaParaGuardar = facturaActual().copia();
         Properties propiedadesActualizadas = new Properties();
         propiedadesActualizadas.putAll(propiedadesDelRegistro);
@@ -165,8 +173,70 @@ public class RegistroFacturas {
         String claveDeCantidadDeFacturas = tipoDeFacturaSeleccionado.name() + ".cantidad";
         propiedadesActualizadas.setProperty(claveDeCantidadDeFacturas, Integer.toString(Math.max(numeroDeFacturaActual,
                 leerNumeroEntero(propiedadesDelRegistro, claveDeCantidadDeFacturas))));
+
+        // La venta descuenta del inventario una sola vez: al guardar la factura por primera vez.
+        Map<String, CatalogoClientesYArticulos.Articulo> articulosConExistenciaNueva = new TreeMap<>();
+        if (versionGuardada == null) {
+            unidadesPorCodigo(copiaParaGuardar).forEach((codigoVendido, unidadesVendidas) -> {
+                CatalogoClientesYArticulos.Articulo articuloVendido = articulo(codigoVendido);
+                if (articuloVendido != null) {
+                    articulosConExistenciaNueva.put(codigoVendido, new CatalogoClientesYArticulos.Articulo(
+                            articuloVendido.nombre(), articuloVendido.precio(),
+                            articuloVendido.existencia() - unidadesVendidas));
+                }
+            });
+        }
+        articulosConExistenciaNueva.forEach((codigoDelArticulo, articuloActualizado) ->
+                escribirArticulo(propiedadesActualizadas, codigoDelArticulo, articuloActualizado));
+
         guardarCambiosEnArchivo(propiedadesActualizadas);
+        articulosConExistenciaNueva.forEach(catalogoDeClientesYArticulos::guardarArticulo);
         facturasGuardadasPorTipo.get(tipoDeFacturaSeleccionado).put(numeroDeFacturaActual, copiaParaGuardar);
+    }
+
+    // Registro: suma las unidades de cada código, porque un mismo artículo puede aparecer en varias filas.
+    private static Map<String, Integer> unidadesPorCodigo(Factura facturaConArticulos) {
+        Map<String, Integer> unidadesPorArticulo = new TreeMap<>();
+        facturaConArticulos.articulos().forEach(fila -> unidadesPorArticulo.merge(fila.codigo(), fila.unidades(), Integer::sum));
+        return unidadesPorArticulo;
+    }
+
+    // Registro: reglas que debe cumplir una factura para guardarse. Lanza IOException porque la ventana
+    // solo muestra ese tipo de error al guardar. versionGuardada es null si la factura es nueva.
+    private void validarAntesDeGuardar(Factura facturaPorGuardar, Factura versionGuardada) throws IOException {
+        if (facturaPorGuardar.articulos().isEmpty()) {
+            throw new IOException("Agrega al menos un artículo."); // evita gastar un NCF vacío
+        }
+        if (versionGuardada != null && !facturaPorGuardar.soloAgregaPagosA(versionGuardada)) {
+            throw new IOException("Esta factura ya se guardó: solo se le pueden agregar pagos. "
+                    + "Deshaz los cambios en artículos, cliente o descuento, y no quites pagos ya guardados.");
+        }
+        if (versionGuardada == null) {
+            for (Map.Entry<String, Integer> unidadesDelArticulo : unidadesPorCodigo(facturaPorGuardar).entrySet()) {
+                CatalogoClientesYArticulos.Articulo articuloVendido = articulo(unidadesDelArticulo.getKey());
+                if (articuloVendido != null && articuloVendido.existencia() < unidadesDelArticulo.getValue()) {
+                    throw new IOException("No hay suficiente existencia de " + articuloVendido.nombre() + " (quedan "
+                            + articuloVendido.existencia() + "). Súbela en Inventario.");
+                }
+            }
+        }
+        boolean exigeCliente = tipoDeFacturaSeleccionado == TipoFactura.FISCAL
+                || tipoDeFacturaSeleccionado == TipoFactura.GUBERNAMENTAL;
+        if (exigeCliente && facturaPorGuardar.cliente() == null) {
+            throw new IOException("Este tipo de comprobante necesita un cliente con RNC o cédula.");
+        }
+        // Se puede pagar de más solo en efectivo: ese sobrante es la devuelta. Con tarjeta o transferencia no hay cambio.
+        BigDecimal efectivoRecibido = BigDecimal.ZERO;
+        for (Factura.Pago pago : facturaPorGuardar.pagos()) {
+            if (pago.metodo().equalsIgnoreCase("Efectivo")) {
+                efectivoRecibido = efectivoRecibido.add(pago.monto());
+            }
+        }
+        if (facturaPorGuardar.cambio().compareTo(efectivoRecibido) > 0) {
+            throw new IOException("Los pagos (" + facturaPorGuardar.sumaDePagos().toPlainString()
+                    + ") superan el total y el sobrante no se puede devolver: solo el efectivo da cambio. "
+                    + "Reduce el pago con tarjeta, transferencia o cheque.");
+        }
     }
 
     // Clientes: entrega la lista que se muestra en el catálogo.
@@ -292,6 +362,9 @@ public class RegistroFacturas {
         if (!codigoDelArticulo.matches("[1-9][0-9]{3}")) {
             throw new IllegalArgumentException("Escribe un código entre 1000 y 9999.");
         }
+        if (!esArticuloNuevo && articulo(codigoDelArticulo) == null) {
+            throw new IllegalArgumentException("El artículo ya no está disponible para editar.");
+        }
         if (nombreDelArticulo.isEmpty() || !precioConPuntoDecimal.matches("[0-9]+(\\.[0-9]{1,2})?")
                 || !textoDeExistencia.matches("[0-9]+")) {
             throw new IllegalArgumentException("Escribe un nombre, un precio válido y una existencia entera.");
@@ -304,16 +377,21 @@ public class RegistroFacturas {
         }
         CatalogoClientesYArticulos.Articulo articuloParaGuardar = new CatalogoClientesYArticulos.Articulo(nombreDelArticulo,
                 new BigDecimal(precioConPuntoDecimal), cantidadEnExistencia);
-        String prefijoDelArticulo = "inventario." + codigoDelArticulo + ".";
         Properties propiedadesActualizadas = new Properties();
         propiedadesActualizadas.putAll(propiedadesDelRegistro);
-        propiedadesActualizadas.remove(prefijoDelArticulo + "eliminado");
-        propiedadesActualizadas.setProperty(prefijoDelArticulo + "nombre", articuloParaGuardar.nombre());
-        propiedadesActualizadas.setProperty(prefijoDelArticulo + "precio", articuloParaGuardar.precio().toPlainString());
-        propiedadesActualizadas.setProperty(prefijoDelArticulo + "existencia",
-                Integer.toString(articuloParaGuardar.existencia()));
+        escribirArticulo(propiedadesActualizadas, codigoDelArticulo, articuloParaGuardar);
         guardarCambiosEnArchivo(propiedadesActualizadas);
         catalogoDeClientesYArticulos.guardarArticulo(codigoDelArticulo, articuloParaGuardar);
+    }
+
+    // Inventario: prepara las claves de un artículo (y lo marca como no eliminado) para guardarlo.
+    private static void escribirArticulo(Properties propiedadesDestino, String codigoDelArticulo,
+                                         CatalogoClientesYArticulos.Articulo articuloParaGuardar) {
+        String prefijoDelArticulo = "inventario." + codigoDelArticulo + ".";
+        propiedadesDestino.remove(prefijoDelArticulo + "eliminado");
+        propiedadesDestino.setProperty(prefijoDelArticulo + "nombre", articuloParaGuardar.nombre());
+        propiedadesDestino.setProperty(prefijoDelArticulo + "precio", articuloParaGuardar.precio().toPlainString());
+        propiedadesDestino.setProperty(prefijoDelArticulo + "existencia", Integer.toString(articuloParaGuardar.existencia()));
     }
 
     // Inventario: elimina el artículo del catálogo y registra el borrado para futuros reinicios.
@@ -451,6 +529,14 @@ public class RegistroFacturas {
         propiedadesDestino.setProperty(prefijoDeLaFactura + "fecha", facturaParaGuardar.fecha().toString());
         propiedadesDestino.setProperty(prefijoDeLaFactura + "descuento", facturaParaGuardar.descuento().toPlainString());
         propiedadesDestino.setProperty(prefijoDeLaFactura + "itbis", facturaParaGuardar.porcentajeItbis().toPlainString());
+        // Totales calculados una sola vez, aquí, para que MySQL los guarde tal cual sin repetir las fórmulas.
+        Factura.Totales totales = facturaParaGuardar.calcularTotales(facturaParaGuardar.descuento());
+        propiedadesDestino.setProperty(prefijoDeLaFactura + "montoDescuento", totales.descuento().toPlainString());
+        propiedadesDestino.setProperty(prefijoDeLaFactura + "montoItbis", totales.itbis().toPlainString());
+        propiedadesDestino.setProperty(prefijoDeLaFactura + "subtotal",
+                totales.total().subtract(totales.itbis()).add(totales.descuento()).toPlainString());
+        propiedadesDestino.setProperty(prefijoDeLaFactura + "total", totales.total().toPlainString());
+        propiedadesDestino.setProperty(prefijoDeLaFactura + "pendiente", totales.pendiente().toPlainString());
         Cliente clienteDeLaFactura = facturaParaGuardar.cliente();
         if (clienteDeLaFactura != null) {
             escribirCliente(propiedadesDestino, prefijoDeLaFactura + "cliente.", clienteDeLaFactura);

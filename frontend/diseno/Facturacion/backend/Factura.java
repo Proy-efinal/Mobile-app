@@ -55,10 +55,13 @@ public class Factura {
     // Cliente: busca por nombre o documento, dando prioridad a las coincidencias exactas.
     public Cliente buscarCliente(String textoIngresado) {
         String textoDeBusqueda = textoIngresado.trim().toLowerCase(Locale.ROOT);
+        if (textoDeBusqueda.isEmpty()) {
+            return null; // un texto vacío "contiene" a todos y devolvería siempre el primer cliente
+        }
         Cliente primeraCoincidenciaParcial = null;
         for (Cliente clienteDelCatalogo : catalogoDeClientesYArticulos.clientes()) {
             String nombreEnMinusculas = clienteDelCatalogo.nombre().toLowerCase(Locale.ROOT);
-            String documentoDelCliente = clienteDelCatalogo.documento();
+            String documentoDelCliente = clienteDelCatalogo.documento().toLowerCase(Locale.ROOT);
             if (nombreEnMinusculas.equals(textoDeBusqueda) || documentoDelCliente.equals(textoDeBusqueda)) {
                 return clienteDelCatalogo;
             }
@@ -111,6 +114,9 @@ public class Factura {
 
     // Artículos: quita una fila de esta factura sin eliminar el producto del inventario.
     public void eliminarArticulo(int posicionDeLaFila) {
+        if (posicionDeLaFila < 0 || posicionDeLaFila >= articulosFacturados.size()) {
+            throw new IllegalArgumentException("Selecciona un artículo de la tabla.");
+        }
         articulosFacturados.remove(posicionDeLaFila);
     }
 
@@ -121,6 +127,9 @@ public class Factura {
 
     // Pagos: verifica que el monto sea válido y registra el método y la cantidad pagada.
     public Pago agregarPago(String metodoDePago, String montoIngresado) {
+        if (metodoDePago == null || metodoDePago.isBlank()) {
+            throw new IllegalArgumentException("Elige un método de pago.");
+        }
         String montoConPuntoDecimal = montoIngresado.trim().replace(',', '.');
         if (!montoConPuntoDecimal.matches("[0-9]+(\\.[0-9]{1,2})?")) {
             throw new IllegalArgumentException("Escribe un monto mayor que cero con hasta dos decimales.");
@@ -137,6 +146,9 @@ public class Factura {
 
     // Pagos: quita el pago que corresponde a la fila seleccionada.
     public void eliminarPago(int posicionDeLaFila) {
+        if (posicionDeLaFila < 0 || posicionDeLaFila >= pagosRegistrados.size()) {
+            throw new IllegalArgumentException("Selecciona un pago de la tabla.");
+        }
         pagosRegistrados.remove(posicionDeLaFila);
     }
 
@@ -147,6 +159,10 @@ public class Factura {
 
     // Totales: guarda el porcentaje de descuento que se usará en la factura.
     public void setDescuento(BigDecimal porcentajeDescuentoElegido) {
+        if (porcentajeDescuentoElegido == null || porcentajeDescuentoElegido.signum() < 0
+                || porcentajeDescuentoElegido.compareTo(BigDecimal.valueOf(100)) > 0) {
+            throw new IllegalArgumentException("El descuento debe estar entre 0% y 100%.");
+        }
         porcentajeDescuentoAplicado = porcentajeDescuentoElegido;
     }
 
@@ -184,13 +200,22 @@ public class Factura {
         BigDecimal subtotalConDescuento = subtotalDeArticulos.subtract(montoDelDescuento);
         BigDecimal montoDelItbis = calcularItbis(subtotalConDescuento);
         BigDecimal totalConItbis = subtotalConDescuento.add(montoDelItbis);
+        BigDecimal balancePendiente = totalConItbis.subtract(sumaDePagos()).max(BigDecimal.ZERO);
+        return new Totales(montoDelDescuento, montoDelItbis, balancePendiente, totalConItbis);
+    }
+
+    // Pagos: lo que sobra cuando el cliente entrega más del total; es la "devuelta" que se le regresa.
+    public BigDecimal cambio() {
+        return sumaDePagos().subtract(calcularTotales(porcentajeDescuentoAplicado).total()).max(BigDecimal.ZERO);
+    }
+
+    // Pagos: suma de todo lo que el cliente ha entregado.
+    BigDecimal sumaDePagos() {
         BigDecimal sumaDePagos = BigDecimal.ZERO;
         for (Pago pagoRegistrado : pagosRegistrados) {
             sumaDePagos = sumaDePagos.add(pagoRegistrado.monto());
         }
-
-        BigDecimal balancePendiente = totalConItbis.subtract(sumaDePagos).max(BigDecimal.ZERO);
-        return new Totales(montoDelDescuento, montoDelItbis, balancePendiente, totalConItbis);
+        return sumaDePagos;
     }
 
     // Totales: convierte la tasa porcentual de ITBIS en un valor en pesos.
@@ -220,11 +245,22 @@ public class Factura {
 
     // Registro: compara con la versión guardada para saber si existen cambios pendientes.
     boolean mismoContenido(Factura versionGuardada) {
-        return Objects.equals(clienteSeleccionado, versionGuardada.clienteSeleccionado)
-                && porcentajeDescuentoAplicado.compareTo(versionGuardada.porcentajeDescuentoAplicado) == 0
-                && porcentajeItbisAplicado.compareTo(versionGuardada.porcentajeItbisAplicado) == 0
-                && articulosFacturados.equals(versionGuardada.articulosFacturados)
-                && pagosRegistrados.equals(versionGuardada.pagosRegistrados);
+        return mismosDatosSinPagos(versionGuardada) && pagosRegistrados.equals(versionGuardada.pagosRegistrados);
+    }
+
+    // Registro: una factura ya guardada solo puede recibir pagos nuevos; todo lo demás debe seguir igual.
+    boolean soloAgregaPagosA(Factura versionGuardada) {
+        int pagosYaGuardados = versionGuardada.pagosRegistrados.size();
+        return mismosDatosSinPagos(versionGuardada) && pagosRegistrados.size() >= pagosYaGuardados
+                && pagosRegistrados.subList(0, pagosYaGuardados).equals(versionGuardada.pagosRegistrados);
+    }
+
+    // Registro: compara cliente, descuento, ITBIS y artículos (todo menos los pagos).
+    private boolean mismosDatosSinPagos(Factura otraFactura) {
+        return Objects.equals(clienteSeleccionado, otraFactura.clienteSeleccionado)
+                && porcentajeDescuentoAplicado.compareTo(otraFactura.porcentajeDescuentoAplicado) == 0
+                && porcentajeItbisAplicado.compareTo(otraFactura.porcentajeItbisAplicado) == 0
+                && articulosFacturados.equals(otraFactura.articulosFacturados);
     }
 
     // Artículos: agrupa los datos de una fila facturada, incluyendo el precio usado ese día.
