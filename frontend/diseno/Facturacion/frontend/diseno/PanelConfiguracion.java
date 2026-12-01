@@ -32,7 +32,7 @@ class PanelConfiguracion extends JPanel {
         super(new BorderLayout());
         this.registroFacturas = registroFacturas;
 
-        setBackground(new Color(241, 245, 249));
+        setBackground(new Color(247, 244, 236));
         setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
 
         JPanel contenidoConfiguracion = new JPanel();
@@ -42,7 +42,7 @@ class PanelConfiguracion extends JPanel {
         // Título principal.
         JLabel titulo = new JLabel("Configuración");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        titulo.setForeground(new Color(20, 36, 60));
+        titulo.setForeground(new Color(35, 59, 53));
         titulo.setAlignmentX(LEFT_ALIGNMENT);
         contenidoConfiguracion.add(titulo);
         contenidoConfiguracion.add(Box.createVerticalStrut(20));
@@ -64,7 +64,7 @@ class PanelConfiguracion extends JPanel {
         panelBotonesConfiguracion.setAlignmentX(LEFT_ALIGNMENT);
 
         JButton botonGuardarConfiguracion = new JButton("Guardar configuración");
-        botonGuardarConfiguracion.setBackground(new Color(37, 99, 235));
+        botonGuardarConfiguracion.setBackground(new Color(35, 59, 53));
         botonGuardarConfiguracion.setForeground(Color.WHITE);
         botonGuardarConfiguracion.setFocusPainted(false);
         botonGuardarConfiguracion.setBorderPainted(false);

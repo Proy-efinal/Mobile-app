@@ -36,7 +36,7 @@ class PanelInventario extends JPanel {
         super(new BorderLayout(0, 15));
         this.registroFacturas = registroFacturas;
 
-        setBackground(new Color(241, 245, 249));
+        setBackground(new Color(247, 244, 236));
         setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
 
         // Encabezado de inventario.
@@ -45,7 +45,7 @@ class PanelInventario extends JPanel {
 
         JLabel titulo = new JLabel("Inventario");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        titulo.setForeground(new Color(20, 36, 60));
+        titulo.setForeground(new Color(35, 59, 53));
         encabezado.add(titulo, BorderLayout.NORTH);
 
         // Buscador y botón para agregar artículos.
@@ -57,7 +57,7 @@ class PanelInventario extends JPanel {
         campoBusquedaArticulos.setPreferredSize(new Dimension(230, 35));
 
         JButton botonAgregar = new JButton("Agregar artículo");
-        botonAgregar.setBackground(new Color(37, 99, 235));
+        botonAgregar.setBackground(new Color(35, 59, 53));
         botonAgregar.setForeground(Color.WHITE);
         botonAgregar.setFocusPainted(false);
         botonAgregar.setBorderPainted(false);
@@ -76,15 +76,15 @@ class PanelInventario extends JPanel {
         tablaArticulos.setRowHeight(30);
         tablaArticulos.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         tablaArticulos.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
-        tablaArticulos.getTableHeader().setBackground(new Color(37, 59, 112));
+        tablaArticulos.getTableHeader().setBackground(new Color(35, 59, 53));
         tablaArticulos.getTableHeader().setForeground(Color.WHITE);
-        tablaArticulos.setSelectionBackground(new Color(219, 234, 254));
+        tablaArticulos.setSelectionBackground(new Color(141, 169, 154));
         tablaArticulos.setSelectionForeground(new Color(20, 36, 60));
         tablaArticulos.setFillsViewportHeight(true);
         tablaArticulos.setPreferredScrollableViewportSize(new Dimension(650, 180));
 
         JScrollPane desplazamiento = new JScrollPane(tablaArticulos);
-        desplazamiento.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240)));
+        desplazamiento.setBorder(BorderFactory.createLineBorder(new Color(227, 222, 210)));
         add(desplazamiento, BorderLayout.CENTER);
 
         // Actualiza la búsqueda al escribir o borrar.

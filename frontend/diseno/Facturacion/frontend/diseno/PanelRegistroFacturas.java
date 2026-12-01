@@ -10,17 +10,17 @@ import javax.swing.*;
 class PanelRegistroFacturas extends JPanel {
 
     // Colores del diseño.
-    private final Color azul = new Color(37, 99, 235);
-    private final Color azulOscuro = new Color(20, 36, 60);
-    private final Color grisClaro = new Color(241, 245, 249);
+    private final Color azul = new Color(35, 59, 53);
+    private final Color azulOscuro = new Color(35, 59, 53);
+    private final Color grisClaro = new Color(227, 222, 210);
 
     private final RegistroFacturas registroFacturas;
     private final JLabel etiquetaEstadoGuardado = new JLabel();
 
     // Constructor del panel de registro.
     PanelRegistroFacturas(RegistroFacturas registroFacturas,
-                          Path carpetaPdfsFacturas,
-                          Runnable accionAlNavegarFacturas) {
+            Path carpetaPdfsFacturas,
+            Runnable accionAlNavegarFacturas) {
 
         super(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
@@ -37,20 +37,15 @@ class PanelRegistroFacturas extends JPanel {
         add(titulo);
 
         // Creación de los botones.
-        JButton botonFacturaAnterior =
-                crearBoton("Anterior", grisClaro, azulOscuro);
+        JButton botonFacturaAnterior = crearBoton("Anterior", grisClaro, azulOscuro);
 
-        JButton botonFacturaSiguiente =
-                crearBoton("Siguiente", grisClaro, azulOscuro);
+        JButton botonFacturaSiguiente = crearBoton("Siguiente", grisClaro, azulOscuro);
 
-        JButton botonGuardarFactura =
-                crearBoton("Guardar", azul, Color.WHITE);
+        JButton botonGuardarFactura = crearBoton("Guardar", azul, Color.WHITE);
 
-        JButton botonNuevaFactura =
-                crearBoton("Nuevo", grisClaro, azul);
+        JButton botonNuevaFactura = crearBoton("Nuevo", grisClaro, azul);
 
-        JButton botonAbrirFacturaPdf =
-                crearBoton("Abrir factura", azulOscuro, Color.WHITE);
+        JButton botonAbrirFacturaPdf = crearBoton("Abrir factura", azulOscuro, Color.WHITE);
 
         add(botonFacturaAnterior);
         add(botonFacturaSiguiente);
@@ -124,7 +119,7 @@ class PanelRegistroFacturas extends JPanel {
         } catch (IOException errorAlGuardarFactura) {
             JOptionPane.showMessageDialog(this,
                     "No se pudo guardar la factura: "
-                    + errorAlGuardarFactura.getMessage());
+                            + errorAlGuardarFactura.getMessage());
         }
     }
 
@@ -146,11 +141,9 @@ class PanelRegistroFacturas extends JPanel {
         Path archivoPdfFactura;
 
         try {
-            RegistroFacturas.Configuracion configuracionEmpresa =
-                    registroFacturas.configuracion();
+            RegistroFacturas.Configuracion configuracionEmpresa = registroFacturas.configuracion();
 
-            String numeroComprobanteFiscal =
-                    registroFacturas.ncfActual();
+            String numeroComprobanteFiscal = registroFacturas.ncfActual();
 
             Files.createDirectories(carpetaPdfsFacturas);
 
@@ -168,7 +161,7 @@ class PanelRegistroFacturas extends JPanel {
         } catch (IOException errorAlGenerarPdf) {
             JOptionPane.showMessageDialog(this,
                     "No se pudo generar el PDF: "
-                    + errorAlGenerarPdf.getMessage());
+                            + errorAlGenerarPdf.getMessage());
             return;
         }
 
@@ -185,7 +178,7 @@ class PanelRegistroFacturas extends JPanel {
 
             JOptionPane.showMessageDialog(this,
                     "El PDF quedó guardado en:\n"
-                    + archivoPdfFactura.toAbsolutePath());
+                            + archivoPdfFactura.toAbsolutePath());
         }
     }
 

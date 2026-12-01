@@ -17,9 +17,11 @@ class PanelCliente extends JPanel {
     private final Runnable accionAlCambiarCliente;
 
     // Colores del diseño.
-    private final Color azul = new Color(37, 99, 235);
-    private final Color texto = new Color(30, 41, 59);
-    private final Color fondoCampo = new Color(241, 245, 249);
+private final Color azul = new Color(35, 59, 53);
+private final Color texto = new Color(35, 59, 53);
+private final Color fondoCampo = new Color(247, 244, 236);
+    
+    
 
     PanelCliente(RegistroFacturas registroFacturas, Runnable accionAlCambiarCliente) {
 
@@ -103,7 +105,7 @@ class PanelCliente extends JPanel {
         campo.setForeground(texto);
         campo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         campo.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(203, 213, 225)),
+                BorderFactory.createLineBorder(new Color(227, 222, 210)),
                 new EmptyBorder(7, 10, 7, 10)));
     }
 

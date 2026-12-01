@@ -32,7 +32,7 @@ class PanelTipoFactura extends JPanel {
         // Título del apartado.
         JLabel titulo = new JLabel("Tipo de factura");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titulo.setForeground(new Color(20, 36, 60));
+        titulo.setForeground(new Color(35, 59, 53));
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(titulo);
 
@@ -71,7 +71,7 @@ class PanelTipoFactura extends JPanel {
                 new JTextField(numeroComprobanteFiscal, 12);
 
         campoNumeroComprobante.setEditable(false);
-        campoNumeroComprobante.setBackground(new Color(241, 245, 249));
+        campoNumeroComprobante.setBackground(new Color(247, 244, 236));
         campoNumeroComprobante.setPreferredSize(new Dimension(150, 30));
 
         filaIdentificacionFactura.add(campoNumeroComprobante);

@@ -32,7 +32,7 @@ class PanelArticulos extends JPanel {
         // Título del apartado.
         JLabel titulo = new JLabel("Artículos de la factura");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titulo.setForeground(new Color(20, 36, 60));
+        titulo.setForeground(new Color(35, 59, 53));
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(titulo);
 
@@ -53,7 +53,7 @@ class PanelArticulos extends JPanel {
 
         JButton botonAgregarArticulo = new JButton("Agregar");
 
-        botonAgregarArticulo.setBackground(new Color(37, 99, 235));
+        botonAgregarArticulo.setBackground(new Color(35, 59, 53));
         botonAgregarArticulo.setForeground(Color.WHITE);
         botonAgregarArticulo.setFocusPainted(false);
         botonAgregarArticulo.setPreferredSize(new Dimension(100, 32));
@@ -86,17 +86,17 @@ class PanelArticulos extends JPanel {
         tablaArticulos.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         tablaArticulos.setRowHeight(30);
         tablaArticulos.setBackground(Color.WHITE);
-        tablaArticulos.setGridColor(new Color(226, 232, 240));
+        tablaArticulos.setGridColor(new Color(227, 222, 210));
         tablaArticulos.setShowVerticalLines(false);
 
-        tablaArticulos.setSelectionBackground(new Color(219, 234, 254));
+        tablaArticulos.setSelectionBackground(new Color(141, 169, 154));
 
         // Encabezados de la tabla.
         tablaArticulos.getTableHeader().setBackground(
-                new Color(226, 232, 240));
+                new Color(35, 59, 53));
 
         tablaArticulos.getTableHeader().setForeground(
-                new Color(20, 36, 60));
+        Color.WHITE);
 
         tablaArticulos.getTableHeader().setFont(
                 new Font("Segoe UI", Font.BOLD, 12));
@@ -112,7 +112,7 @@ class PanelArticulos extends JPanel {
         JScrollPane desplazamiento = new JScrollPane(tablaArticulos);
 
         desplazamiento.setBorder(
-                BorderFactory.createLineBorder(new Color(226, 232, 240)));
+                BorderFactory.createLineBorder(new Color(227, 222, 210)));
 
         desplazamiento.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(desplazamiento);

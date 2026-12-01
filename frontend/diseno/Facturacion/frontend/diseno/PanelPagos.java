@@ -37,7 +37,7 @@ class PanelPagos extends JPanel {
         // Título del apartado.
         JLabel titulo = new JLabel("Método de pago");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titulo.setForeground(new Color(20, 36, 60));
+        titulo.setForeground(new Color(35, 59, 53));
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(titulo);
 
@@ -73,7 +73,7 @@ class PanelPagos extends JPanel {
         // Botón para registrar el pago.
         JButton botonRegistrarPago = new JButton("Pagar");
 
-        botonRegistrarPago.setBackground(new Color(37, 99, 235));
+        botonRegistrarPago.setBackground(new Color(35, 59, 53));
         botonRegistrarPago.setForeground(Color.WHITE);
         botonRegistrarPago.setFocusPainted(false);
         botonRegistrarPago.setPreferredSize(new Dimension(90, 30));
@@ -87,16 +87,16 @@ class PanelPagos extends JPanel {
         tablaPagos.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         tablaPagos.setRowHeight(26);
         tablaPagos.setBackground(Color.WHITE);
-        tablaPagos.setGridColor(new Color(226, 232, 240));
+        tablaPagos.setGridColor(new Color(227, 222, 210));
         tablaPagos.setShowVerticalLines(false);
-        tablaPagos.setSelectionBackground(new Color(219, 234, 254));
+        tablaPagos.setSelectionBackground(new Color(141, 169, 154));
 
         // Encabezados de la tabla.
         tablaPagos.getTableHeader().setBackground(
-                new Color(226, 232, 240));
+                new Color(35, 59, 53));
 
         tablaPagos.getTableHeader().setForeground(
-                new Color(20, 36, 60));
+                Color.WHITE);
 
         tablaPagos.getTableHeader().setFont(
                 new Font("Segoe UI", Font.BOLD, 12));

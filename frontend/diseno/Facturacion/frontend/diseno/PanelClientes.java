@@ -39,7 +39,7 @@ class PanelClientes extends JPanel {
         super(new BorderLayout(0, 15));
         this.registroFacturas = registroFacturas;
 
-        setBackground(new Color(241, 245, 249));
+        setBackground(new Color(247, 244, 236));
         setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
 
         // Encabezado de clientes.
@@ -48,7 +48,7 @@ class PanelClientes extends JPanel {
 
         JLabel titulo = new JLabel("Clientes");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        titulo.setForeground(new Color(20, 36, 60));
+        titulo.setForeground(new Color(35, 59, 53));
         encabezado.add(titulo, BorderLayout.NORTH);
 
         // Buscador y botón para agregar clientes.
@@ -60,7 +60,7 @@ class PanelClientes extends JPanel {
         campoBusquedaClientes.setPreferredSize(new Dimension(230, 35));
 
         JButton botonAgregar = new JButton("Agregar cliente");
-        botonAgregar.setBackground(new Color(37, 99, 235));
+        botonAgregar.setBackground(new Color(35, 59, 53));
         botonAgregar.setForeground(Color.WHITE);
         botonAgregar.setFocusPainted(false);
         botonAgregar.setBorderPainted(false);
@@ -79,15 +79,15 @@ class PanelClientes extends JPanel {
         tablaClientes.setRowHeight(30);
         tablaClientes.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         tablaClientes.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
-        tablaClientes.getTableHeader().setBackground(new Color(37, 59, 112));
+        tablaClientes.getTableHeader().setBackground(new Color(35, 59, 53));
         tablaClientes.getTableHeader().setForeground(Color.WHITE);
-        tablaClientes.setSelectionBackground(new Color(219, 234, 254));
+        tablaClientes.setSelectionBackground(new Color(141, 169, 154));
         tablaClientes.setSelectionForeground(new Color(20, 36, 60));
         tablaClientes.setFillsViewportHeight(true);
         tablaClientes.setPreferredScrollableViewportSize(new Dimension(650, 180));
 
         JScrollPane desplazamiento = new JScrollPane(tablaClientes);
-        desplazamiento.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240)));
+        desplazamiento.setBorder(BorderFactory.createLineBorder(new Color(	227, 222, 210)));
         add(desplazamiento, BorderLayout.CENTER);
 
         // Actualiza la búsqueda al escribir o borrar.

@@ -10,9 +10,9 @@ import javax.swing.*;
 public class VentanaFacturacion extends JFrame {
 
     // Colores del diseño.
-    private final Color azulOscuro = new Color(20, 36, 60);
-    private final Color azulClaro = new Color(37, 99, 235);
-    private final Color fondo = new Color(241, 245, 249);
+    private final Color azulOscuro = new Color(35, 59, 53);
+    private final Color azulClaro = new Color(141, 169, 154);
+    private final Color fondo = new Color(247, 244, 236);
 
     private final RegistroFacturas registroDeFacturas;
     private final Path carpetaDeFacturasPdf;
@@ -53,8 +53,8 @@ public class VentanaFacturacion extends JFrame {
         mostrarFacturaActual();
 
         pack();
-        setMinimumSize(getSize());
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        setMinimumSize(new Dimension(800, 500));
+        setSize(1100, 650);
         setLocationRelativeTo(null);
     }
 
@@ -216,7 +216,7 @@ public class VentanaFacturacion extends JFrame {
         pantallaDeFacturacion.removeAll();
 
         pantallaDeFacturacion.add(new JScrollPane(apartados), BorderLayout.CENTER);
-        pantallaDeFacturacion.add(controlesDelRegistro, BorderLayout.SOUTH);
+        pantallaDeFacturacion.add(new JScrollPane(controlesDelRegistro), BorderLayout.SOUTH);
 
         pantallaDeFacturacion.revalidate();
         pantallaDeFacturacion.repaint();

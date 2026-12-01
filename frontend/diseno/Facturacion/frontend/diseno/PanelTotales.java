@@ -11,7 +11,7 @@ class PanelTotales extends JPanel {
     // Colores del diseño.
     private final Color azul = new Color(37, 99, 235);
     private final Color azulClaro = new Color(219, 234, 254);
-    private final Color texto = new Color(20, 36, 60);
+    private final Color texto = new Color(35, 59, 53);
 
     private final Factura facturaActual;
     private final Runnable accionAlActualizarFactura;
