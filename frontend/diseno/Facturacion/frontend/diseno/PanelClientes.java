@@ -2,125 +2,159 @@ package frontend.diseno;
 
 import backend.RegistroFacturas;
 import basededatos.Cliente;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
 import java.util.regex.Pattern;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.RowFilter;
+import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 
-// En Clientes, muestra el catálogo y permite abrir las fichas para agregar o editar clientes.
 class PanelClientes extends JPanel {
+
     private final RegistroFacturas registroFacturas;
     private final JTextField campoBusquedaClientes = new JTextField(20);
 
-    // En Clientes, guarda las filas y columnas que se muestran en la tabla del catálogo.
+    // Modelo de la tabla de clientes.
     private final DefaultTableModel modeloTablaClientes = new DefaultTableModel(
-            new String[] {"Nombre", "Teléfono", "RNC o cédula", "Nota"}, 0) {
-        // En Clientes, deja la tabla en modo lectura para que los cambios se hagan en la ficha.
+            new String[]{"Nombre", "Teléfono", "RNC o cédula", "Nota"}, 0) {
+
         @Override
-        public boolean isCellEditable(int filaCliente, int columnaCliente) {
+        public boolean isCellEditable(int fila, int columna) {
             return false;
         }
     };
 
     private final JTable tablaClientes = new JTable(modeloTablaClientes);
-    private final TableRowSorter<DefaultTableModel> filtroTablaClientes = new TableRowSorter<>(modeloTablaClientes);
+    private final TableRowSorter<DefaultTableModel> filtroTablaClientes =
+            new TableRowSorter<>(modeloTablaClientes);
+
     private List<Cliente> clientesEnCatalogo = List.of();
 
-    // En Clientes, arma la pantalla, primero el encabezado, luego la tabla y por último sus acciones.
+    // Constructor de la pantalla de clientes.
     PanelClientes(RegistroFacturas registroFacturas) {
-        super(new BorderLayout());
+        super(new BorderLayout(0, 15));
         this.registroFacturas = registroFacturas;
 
-        // Título, campo de búsqueda y botón para agregar.
-        JPanel encabezadoClientes = new JPanel(new BorderLayout());
-        encabezadoClientes.add(new TituloApartado("Clientes"), BorderLayout.NORTH);
-        JPanel controlesClientes = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JLabel etiquetaBuscarClientes = new JLabel("🔍 Buscar:");
-        etiquetaBuscarClientes.setLabelFor(campoBusquedaClientes);
-        controlesClientes.add(etiquetaBuscarClientes);
-        controlesClientes.add(campoBusquedaClientes);
-        JButton botonAgregarCliente = new JButton("Agregar cliente");
-        controlesClientes.add(botonAgregarCliente);
-        encabezadoClientes.add(controlesClientes, BorderLayout.SOUTH);
-        add(encabezadoClientes, BorderLayout.NORTH);
+        setBackground(new Color(247, 244, 236));
+        setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
 
-        // Tabla del catálogo.
+        // Encabezado de clientes.
+        JPanel encabezado = new JPanel(new BorderLayout(0, 15));
+        encabezado.setOpaque(false);
+
+        JLabel titulo = new JLabel("Clientes");
+        titulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        titulo.setForeground(new Color(35, 59, 53));
+        encabezado.add(titulo, BorderLayout.NORTH);
+
+        // Buscador y botón para agregar clientes.
+        JPanel controles = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        controles.setOpaque(false);
+
+        JLabel etiquetaBuscar = new JLabel("Buscar:");
+        etiquetaBuscar.setLabelFor(campoBusquedaClientes);
+        campoBusquedaClientes.setPreferredSize(new Dimension(230, 35));
+
+        JButton botonAgregar = new JButton("Agregar cliente");
+        botonAgregar.setBackground(new Color(35, 59, 53));
+        botonAgregar.setForeground(Color.WHITE);
+        botonAgregar.setFocusPainted(false);
+        botonAgregar.setBorderPainted(false);
+        botonAgregar.setPreferredSize(new Dimension(160, 35));
+        botonAgregar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        controles.add(etiquetaBuscar);
+        controles.add(campoBusquedaClientes);
+        controles.add(botonAgregar);
+
+        encabezado.add(controles, BorderLayout.SOUTH);
+        add(encabezado, BorderLayout.NORTH);
+
+        // Diseño de la tabla.
         tablaClientes.setRowSorter(filtroTablaClientes);
+        tablaClientes.setRowHeight(30);
+        tablaClientes.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        tablaClientes.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
+        tablaClientes.getTableHeader().setBackground(new Color(35, 59, 53));
+        tablaClientes.getTableHeader().setForeground(Color.WHITE);
+        tablaClientes.setSelectionBackground(new Color(141, 169, 154));
+        tablaClientes.setSelectionForeground(new Color(20, 36, 60));
+        tablaClientes.setFillsViewportHeight(true);
         tablaClientes.setPreferredScrollableViewportSize(new Dimension(650, 180));
-        add(new JScrollPane(tablaClientes), BorderLayout.CENTER);
 
-        // Acciones del buscador, del botón Agregar y de cada fila.
-        // En Clientes, revisa el campo de búsqueda cada vez que cambia su texto.
+        JScrollPane desplazamiento = new JScrollPane(tablaClientes);
+        desplazamiento.setBorder(BorderFactory.createLineBorder(new Color(	227, 222, 210)));
+        add(desplazamiento, BorderLayout.CENTER);
+
+        // Actualiza la búsqueda al escribir o borrar.
         campoBusquedaClientes.getDocument().addDocumentListener(new DocumentListener() {
-            // En Clientes, vuelve a filtrar al escribir caracteres.
+
             @Override
-            public void insertUpdate(DocumentEvent eventoDeBusqueda) {
+            public void insertUpdate(DocumentEvent e) {
                 filtrarClientes();
             }
 
-            // En Clientes, vuelve a filtrar al borrar caracteres.
             @Override
-            public void removeUpdate(DocumentEvent eventoDeBusqueda) {
+            public void removeUpdate(DocumentEvent e) {
                 filtrarClientes();
             }
 
-            // En Clientes, vuelve a filtrar si el documento del campo notifica otro cambio.
             @Override
-            public void changedUpdate(DocumentEvent eventoDeBusqueda) {
+            public void changedUpdate(DocumentEvent e) {
                 filtrarClientes();
             }
         });
-        botonAgregarCliente.addActionListener(eventoAgregar -> abrirFichaCliente(null));
 
-        // En Clientes, escucha clics para abrir la ficha del cliente elegido.
+        // Abre el formulario para agregar clientes.
+        botonAgregar.addActionListener(e -> abrirFichaCliente(null));
+
+        // Permite editar un cliente al seleccionarlo.
         tablaClientes.addMouseListener(new MouseAdapter() {
-            // En Clientes, localiza el cliente real aunque las filas estén filtradas u ordenadas.
+
             @Override
-            public void mouseClicked(MouseEvent clicEnTabla) {
-                int filaVisible = tablaClientes.rowAtPoint(clicEnTabla.getPoint());
-                if (filaVisible >= 0 && clicEnTabla.getButton() == MouseEvent.BUTTON1) {
-                    int filaEnCatalogo = tablaClientes.convertRowIndexToModel(filaVisible);
-                    abrirFichaCliente(clientesEnCatalogo.get(filaEnCatalogo));
+            public void mouseClicked(MouseEvent e) {
+                int fila = tablaClientes.rowAtPoint(e.getPoint());
+
+                if (fila >= 0 && e.getButton() == MouseEvent.BUTTON1) {
+                    int filaReal = tablaClientes.convertRowIndexToModel(fila);
+                    abrirFichaCliente(clientesEnCatalogo.get(filaReal));
                 }
             }
         });
+
         actualizar();
     }
 
-    // En Clientes, muestra las coincidencias por nombre, teléfono, RNC o cédula.
+    // Busca clientes por nombre, teléfono, RNC o cédula.
     private void filtrarClientes() {
-        String textoBuscado = campoBusquedaClientes.getText().trim();
-        filtroTablaClientes.setRowFilter(textoBuscado.isEmpty() ? null
-                : RowFilter.regexFilter("(?iu)" + Pattern.quote(textoBuscado), 0, 1, 2));
+        String texto = campoBusquedaClientes.getText().trim();
+
+        filtroTablaClientes.setRowFilter(texto.isEmpty() ? null
+                : RowFilter.regexFilter("(?iu)" + Pattern.quote(texto), 0, 1, 2));
     }
 
-    // En Clientes, abre una ficha vacía o una ficha existente y actualiza la tabla si hay cambios.
+    // Abre el formulario para agregar o editar clientes.
     private void abrirFichaCliente(Cliente clienteSeleccionado) {
         new FormularioCliente(this, registroFacturas, clienteSeleccionado,
                 clienteGuardado -> actualizar(), this::actualizar).setVisible(true);
     }
 
-    // En Clientes, vuelve a cargar la tabla con los clientes que están en el catálogo.
+    // Actualiza los clientes de la tabla.
     void actualizar() {
         clientesEnCatalogo = List.copyOf(registroFacturas.clientes());
         modeloTablaClientes.setRowCount(0);
-        for (Cliente clienteCatalogo : clientesEnCatalogo) {
-            modeloTablaClientes.addRow(new Object[] {clienteCatalogo.nombre(), clienteCatalogo.telefono(),
-                    clienteCatalogo.documento(), clienteCatalogo.nota()});
+
+        for (Cliente cliente : clientesEnCatalogo) {
+            modeloTablaClientes.addRow(new Object[]{
+                cliente.nombre(),
+                cliente.telefono(),
+                cliente.documento(),
+                cliente.nota()
+            });
         }
     }
 }
