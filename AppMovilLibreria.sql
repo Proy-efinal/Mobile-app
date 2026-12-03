@@ -1,5 +1,4 @@
 -- =====================================================
--- Base de datos: Librería (versión completa desde cero)
 -- Tablas: usuario, clientes, inventario, historial, detalle_factura
 -- =====================================================
 CREATE DATABASE libreria
