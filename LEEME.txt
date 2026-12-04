@@ -1,0 +1,4 @@
+Version ligera (menos de 1 MB). Necesita Java 17 o mayor instalado.
+Para abrirla: doble clic en Abrir_Facturacion.bat, o en una terminal: java -jar Facturacion.jar
+Guarda los datos en la carpeta "base de datos" junto al .jar (archivo local, sin MySQL).
+Si no tienes Java, usa Facturacion_App\Facturacion.exe.
